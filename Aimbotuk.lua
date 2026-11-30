@@ -1,11 +1,12 @@
 --[[
-    BF | GOJO SATORU ULTIMATE V44
+    BF | GOJO SATORU ULTIMATE V46 (ESP + FPS Boost)
 ]]
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
+local Lighting = game:GetService("Lighting")
 local LocalPlayer = Players.LocalPlayer
 local Camera = workspace.CurrentCamera
 
@@ -16,11 +17,12 @@ local Config = {
     FlyEnabled = false,
     FlySpeed = 2,
     Noclip = false,
-    ChamsEnabled = false,
+    EspEnabled = false,
     WallCheck = true,
-    SmoothAim = true,
     SpeedEnabled = false,
-    SpeedValue = 50
+    SpeedValue = 50,
+    MaxDistance = 500,
+    FpsBoost = false
 }
 
 -- ============================================================
@@ -61,7 +63,6 @@ task.spawn(function()
     TweenService:Create(circle, TweenInfo.new(1, Enum.EasingStyle.Quint), {Size = UDim2.new(0, 800, 0, 800), Position = UDim2.new(0.5, -400, 0.5, -400)}):Play()
     task.wait(0.5)
     TweenService:Create(splashText, TweenInfo.new(0.5), {TextTransparency = 0}):Play()
-    
     task.wait(2)
     TweenService:Create(bg, TweenInfo.new(0.5), {BackgroundTransparency = 1}):Play()
     TweenService:Create(circle, TweenInfo.new(0.5), {BackgroundTransparency = 1}):Play()
@@ -71,7 +72,7 @@ task.spawn(function()
 end)
 
 -- ============================================================
---  ОСНОВНОЕ МЕНЮ (GOJO STYLE)
+--  ОСНОВНОЕ МЕНЮ
 -- ============================================================
 local gui = Instance.new("ScreenGui")
 gui.Name = "GojoHub"
@@ -93,7 +94,7 @@ stroke.Thickness = 2
 local title = Instance.new("TextLabel")
 title.Size = UDim2.new(1, -80, 0, 45)
 title.BackgroundColor3 = Color3.fromRGB(20, 10, 35)
-title.Text = "  GOJO ULTIMATE"
+title.Text = "  GOJO V46"
 title.TextColor3 = Color3.fromRGB(200, 100, 255)
 title.Font = Enum.Font.GothamBlack
 title.TextSize = 16
@@ -208,104 +209,94 @@ local function createSelector(text, yPos)
     btn.MouseButton1Click:Connect(function()
         currentMode = currentMode % 3 + 1
         btn.Text = modes[currentMode]
-        
         if currentMode == 1 then Config.TargetPart = "Head"
         elseif currentMode == 2 then Config.TargetPart = "UpperTorso"
         else Config.TargetPart = "LowerTorso" end
-        
-        btn.Size = UDim2.new(0, 110, 0, 20)
-        TweenService:Create(btn, TweenInfo.new(0.1), {Size = UDim2.new(0, 120, 0, 22)}):Play()
     end)
 end
 
-createToggle("Aimbot 360", Config.AimEnabled, 55, function(v) Config.AimEnabled = v end)
-createToggle("Smooth Aim (Плавно)", Config.SmoothAim, 95, function(v) Config.SmoothAim = v end)
-createSelector("Target Part", 135)
-createToggle("WallCheck (Стены)", Config.WallCheck, 175, function(v) Config.WallCheck = v end)
-createToggle("Chams", Config.ChamsEnabled, 215, function(v) Config.ChamsEnabled = v end)
-createToggle("Fly", Config.FlyEnabled, 255, function(v) Config.FlyEnabled = v end)
-createToggle("Noclip", Config.Noclip, 295, function(v) Config.Noclip = v end)
-createToggle("Speed Hack", Config.SpeedEnabled, 335, function(v) Config.SpeedEnabled = v end)
-createToggle("TeamCheck", Config.TeamCheck, 375, function(v) Config.TeamCheck = v end)
+createToggle("Aimbot 360 (Мгновенный)", Config.AimEnabled, 55, function(v) Config.AimEnabled = v end)
+createSelector("Target Part", 95)
+createToggle("ESP (Боксы)", Config.EspEnabled, 135, function(v) Config.EspEnabled = v end)
+createToggle("FPS Boost (Жоский)", Config.FpsBoost, 175, function(v) 
+    Config.FpsBoost = v
+    if v then
+        Lighting.GlobalShadows = false
+        Lighting.FogEnd = 9e9
+        Lighting.Brightness = 0
+        for _, v in pairs(game:GetDescendants()) do
+            if v:IsA("BasePart") and v.Material == Enum.Material.Neon then v.Material = Enum.Material.SmoothPlastic end
+            if v:IsA("ParticleEmitter") or v:IsA("Smoke") or v:IsA("Fire") then v.Enabled = false end
+        end
+    else
+        Lighting.GlobalShadows = true
+        Lighting.Brightness = 1
+    end
+end)
+createToggle("Fly", Config.FlyEnabled, 215, function(v) Config.FlyEnabled = v end)
+createToggle("Noclip", Config.Noclip, 255, function(v) Config.Noclip = v end)
+createToggle("Speed Hack", Config.SpeedEnabled, 295, function(v) Config.SpeedEnabled = v end)
+createToggle("TeamCheck", Config.TeamCheck, 335, function(v) Config.TeamCheck = v end)
 
 -- ============================================================
 --  ЛОГИКА
 -- ============================================================
 
-task.spawn(function()
-    while task.wait(0.5) do
-        if Config.ChamsEnabled then
-            for _, player in ipairs(Players:GetPlayers()) do
-                if player ~= LocalPlayer and player.Character then
-                    if Config.TeamCheck and player.Team == LocalPlayer.Team then continue end
-                    for _, part in ipairs(player.Character:GetDescendants()) do
-                        if part:IsA("BasePart") then
-                            part.Material = Enum.Material.Neon
-                            part.Color = Color3.fromRGB(150, 0, 255)
-                        end
-                    end
-                end
-            end
-        end
-    end
-end)
+local espFolder = Instance.new("Folder")
+espFolder.Name = "ESP_Folder"
+espFolder.Parent = game.CoreGui
 
-local function getTarget360()
-    local closest = nil
-    local minDist = math.huge
+local function createESP(player)
+    local char = player.Character
+    if not char or not char:FindFirstChild("HumanoidRootPart") or espFolder:FindFirstChild(player.Name) then return end
+    
+    local box = Instance.new("BoxHandleAdornment")
+    box.Name = player.Name .. "_Box"
+    box.Adornee = char.HumanoidRootPart
+    box.Size = Vector3.new(4, 6, 4)
+    box.AlwaysOnTop = true
+    box.ZIndex = 5
+    box.Transparency = 0.5
+    box.Color3 = Color3.fromRGB(255, 0, 0)
+    box.Parent = espFolder
+end
 
-    for _, player in ipairs(Players:GetPlayers()) do
-        if player ~= LocalPlayer and player.Character then
-            local hum = player.Character:FindFirstChildOfClass("Humanoid")
-            local part = player.Character:FindFirstChild(Config.TargetPart) 
-            
-            if not part and Config.TargetPart == "LowerTorso" then
-                part = player.Character:FindFirstChild("HumanoidRootPart")
-            end
-            
-            if hum and hum.Health > 0 and part then
-                if Config.TeamCheck and player.Team == LocalPlayer.Team then continue end
-                
-                local isVisible = true
-                if Config.WallCheck then
-                    local rayOrigin = Camera.CFrame.Position
-                    local rayDirection = (part.Position - rayOrigin)
-                    local rayParams = RaycastParams.new()
-                    rayParams.FilterDescendantsInstances = {LocalPlayer.Character, Camera}
-                    rayParams.FilterType = Enum.RaycastFilterType.Exclude
-                    
-                    local rayResult = workspace:Raycast(rayOrigin, rayDirection, rayParams)
-                    if rayResult and not rayResult.Instance:IsDescendantOf(player.Character) then
-                        isVisible = false
-                    end
-                end
-
-                if isVisible then
-                    local dist = (Camera.CFrame.Position - part.Position).Magnitude
-                    if dist < minDist then
-                        minDist = dist
-                        closest = part
-                    end
-                end
-            end
-        end
-    end
-    return closest
+local function clearESP()
+    espFolder:ClearAllChildren()
 end
 
 RunService.RenderStepped:Connect(function()
+    -- ESP
+    if Config.EspEnabled then
+        for _, player in ipairs(Players:GetPlayers()) do
+            if player ~= LocalPlayer then
+                if not espFolder:FindFirstChild(player.Name) then
+                    createESP(player)
+                end
+                -- Цвет в зависимости от команды
+                local box = espFolder:FindFirstChild(player.Name .. "_Box")
+                if box then
+                    if Config.TeamCheck and player.Team == LocalPlayer.Team then
+                        box.Color3 = Color3.fromRGB(0, 255, 0) -- Зеленый для своих
+                    else
+                        box.Color3 = Color3.fromRGB(255, 0, 0) -- Красный для врагов
+                    end
+                end
+            end
+        end
+    else
+        if #espFolder:GetChildren() > 0 then clearESP() end
+    end
+
+    -- Аимбот
     if Config.AimEnabled then
         local target = getTarget360()
         if target then
-            local targetCF = CFrame.lookAt(Camera.CFrame.Position, target.Position)
-            if Config.SmoothAim then
-                Camera.CFrame = Camera.CFrame:Lerp(targetCF, 0.2)
-            else
-                Camera.CFrame = targetCF
-            end
+            Camera.CFrame = CFrame.lookAt(Camera.CFrame.Position, target.Position)
         end
     end
 
+    -- Остальное
     if LocalPlayer.Character then
         local hrp = LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
         local hum = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
