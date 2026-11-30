@@ -1,5 +1,5 @@
 --[[
-    BF | GOJO SATORU ULTIMATE V46 (ESP + FPS Boost)
+    BF | GOJO SATORU ULTIMATE V50 (700m Lock-On)
 ]]
 
 local Players = game:GetService("Players")
@@ -21,12 +21,12 @@ local Config = {
     WallCheck = true,
     SpeedEnabled = false,
     SpeedValue = 50,
-    MaxDistance = 500,
+    MaxDistance = 700, -- Дистанция 700 метров
     FpsBoost = false
 }
 
 -- ============================================================
---  ЗАСТАВКА (DOMAIN EXPANSION)
+--  ЗАСТАВКА
 -- ============================================================
 local splash = Instance.new("ScreenGui")
 splash.Name = "GojoSplash"
@@ -94,7 +94,7 @@ stroke.Thickness = 2
 local title = Instance.new("TextLabel")
 title.Size = UDim2.new(1, -80, 0, 45)
 title.BackgroundColor3 = Color3.fromRGB(20, 10, 35)
-title.Text = "  GOJO V46"
+title.Text = "  GOJO V50"
 title.TextColor3 = Color3.fromRGB(200, 100, 255)
 title.Font = Enum.Font.GothamBlack
 title.TextSize = 16
@@ -215,19 +215,15 @@ local function createSelector(text, yPos)
     end)
 end
 
-createToggle("Aimbot 360 (Мгновенный)", Config.AimEnabled, 55, function(v) Config.AimEnabled = v end)
+createToggle("Aimbot (Lock-On)", Config.AimEnabled, 55, function(v) Config.AimEnabled = v end)
 createSelector("Target Part", 95)
 createToggle("ESP (Боксы)", Config.EspEnabled, 135, function(v) Config.EspEnabled = v end)
-createToggle("FPS Boost (Жоский)", Config.FpsBoost, 175, function(v) 
+createToggle("FPS Boost", Config.FpsBoost, 175, function(v) 
     Config.FpsBoost = v
     if v then
         Lighting.GlobalShadows = false
         Lighting.FogEnd = 9e9
         Lighting.Brightness = 0
-        for _, v in pairs(game:GetDescendants()) do
-            if v:IsA("BasePart") and v.Material == Enum.Material.Neon then v.Material = Enum.Material.SmoothPlastic end
-            if v:IsA("ParticleEmitter") or v:IsA("Smoke") or v:IsA("Fire") then v.Enabled = false end
-        end
     else
         Lighting.GlobalShadows = true
         Lighting.Brightness = 1
@@ -265,22 +261,55 @@ local function clearESP()
     espFolder:ClearAllChildren()
 end
 
+local function getTarget()
+    local closest = nil
+    local minDist = Config.MaxDistance
+
+    for _, player in ipairs(Players:GetPlayers()) do
+        if player ~= LocalPlayer and player.Character then
+            local hum = player.Character:FindFirstChildOfClass("Humanoid")
+            local part = player.Character:FindFirstChild(Config.TargetPart) 
+            
+            if not part and Config.TargetPart == "LowerTorso" then
+                part = player.Character:FindFirstChild("HumanoidRootPart")
+            end
+            
+            if hum and hum.Health > 0 and part then
+                if Config.TeamCheck and player.Team == LocalPlayer.Team then continue end
+                
+                local isVisible = true
+                if Config.WallCheck then
+                    local rayOrigin = Camera.CFrame.Position
+                    local rayDirection = (part.Position - rayOrigin)
+                    local rayParams = RaycastParams.new()
+                    rayParams.FilterDescendantsInstances = {LocalPlayer.Character, Camera}
+                    rayParams.FilterType = Enum.RaycastFilterType.Exclude
+                    
+                    local rayResult = workspace:Raycast(rayOrigin, rayDirection, rayParams)
+                    if rayResult and not rayResult.Instance:IsDescendantOf(player.Character) then
+                        isVisible = false
+                    end
+                end
+
+                if isVisible then
+                    local dist = (Camera.CFrame.Position - part.Position).Magnitude
+                    if dist < minDist then
+                        minDist = dist
+                        closest = part
+                    end
+                end
+            end
+        end
+    end
+    return closest
+end
+
 RunService.RenderStepped:Connect(function()
-    -- ESP
     if Config.EspEnabled then
         for _, player in ipairs(Players:GetPlayers()) do
             if player ~= LocalPlayer then
                 if not espFolder:FindFirstChild(player.Name) then
                     createESP(player)
-                end
-                -- Цвет в зависимости от команды
-                local box = espFolder:FindFirstChild(player.Name .. "_Box")
-                if box then
-                    if Config.TeamCheck and player.Team == LocalPlayer.Team then
-                        box.Color3 = Color3.fromRGB(0, 255, 0) -- Зеленый для своих
-                    else
-                        box.Color3 = Color3.fromRGB(255, 0, 0) -- Красный для врагов
-                    end
                 end
             end
         end
@@ -288,15 +317,13 @@ RunService.RenderStepped:Connect(function()
         if #espFolder:GetChildren() > 0 then clearESP() end
     end
 
-    -- Аимбот
     if Config.AimEnabled then
-        local target = getTarget360()
+        local target = getTarget()
         if target then
             Camera.CFrame = CFrame.lookAt(Camera.CFrame.Position, target.Position)
         end
     end
 
-    -- Остальное
     if LocalPlayer.Character then
         local hrp = LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
         local hum = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
