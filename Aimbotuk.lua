@@ -1,5 +1,5 @@
 --[[
-    BF | GOJO SATORU ULTIMATE V50 (700m Lock-On)
+    BF | GOJO SATORU ULTIMATE V51 (Fixed Aimbot + WallCheck)
 ]]
 
 local Players = game:GetService("Players")
@@ -21,7 +21,7 @@ local Config = {
     WallCheck = true,
     SpeedEnabled = false,
     SpeedValue = 50,
-    MaxDistance = 700, -- Дистанция 700 метров
+    MaxDistance = 700,
     FpsBoost = false
 }
 
@@ -80,8 +80,8 @@ gui.ResetOnSpawn = false
 gui.Parent = game.CoreGui
 
 local main = Instance.new("Frame")
-main.Size = UDim2.new(0, 320, 0, 480)
-main.Position = UDim2.new(0.5, -160, 0.5, -240)
+main.Size = UDim2.new(0, 320, 0, 520)
+main.Position = UDim2.new(0.5, -160, 0.5, -260)
 main.BackgroundColor3 = Color3.fromRGB(15, 10, 25)
 main.Active = true
 main.Draggable = true
@@ -94,7 +94,7 @@ stroke.Thickness = 2
 local title = Instance.new("TextLabel")
 title.Size = UDim2.new(1, -80, 0, 45)
 title.BackgroundColor3 = Color3.fromRGB(20, 10, 35)
-title.Text = "  GOJO V50"
+title.Text = "  GOJO V51"
 title.TextColor3 = Color3.fromRGB(200, 100, 255)
 title.Font = Enum.Font.GothamBlack
 title.TextSize = 16
@@ -217,8 +217,9 @@ end
 
 createToggle("Aimbot (Lock-On)", Config.AimEnabled, 55, function(v) Config.AimEnabled = v end)
 createSelector("Target Part", 95)
-createToggle("ESP (Боксы)", Config.EspEnabled, 135, function(v) Config.EspEnabled = v end)
-createToggle("FPS Boost", Config.FpsBoost, 175, function(v) 
+createToggle("WallCheck (Стены)", Config.WallCheck, 135, function(v) Config.WallCheck = v end)
+createToggle("ESP (Боксы)", Config.EspEnabled, 175, function(v) Config.EspEnabled = v end)
+createToggle("FPS Boost", Config.FpsBoost, 215, function(v) 
     Config.FpsBoost = v
     if v then
         Lighting.GlobalShadows = false
@@ -229,10 +230,10 @@ createToggle("FPS Boost", Config.FpsBoost, 175, function(v)
         Lighting.Brightness = 1
     end
 end)
-createToggle("Fly", Config.FlyEnabled, 215, function(v) Config.FlyEnabled = v end)
-createToggle("Noclip", Config.Noclip, 255, function(v) Config.Noclip = v end)
-createToggle("Speed Hack", Config.SpeedEnabled, 295, function(v) Config.SpeedEnabled = v end)
-createToggle("TeamCheck", Config.TeamCheck, 335, function(v) Config.TeamCheck = v end)
+createToggle("Fly", Config.FlyEnabled, 255, function(v) Config.FlyEnabled = v end)
+createToggle("Noclip", Config.Noclip, 295, function(v) Config.Noclip = v end)
+createToggle("Speed Hack", Config.SpeedEnabled, 335, function(v) Config.SpeedEnabled = v end)
+createToggle("TeamCheck", Config.TeamCheck, 375, function(v) Config.TeamCheck = v end)
 
 -- ============================================================
 --  ЛОГИКА
@@ -261,6 +262,7 @@ local function clearESP()
     espFolder:ClearAllChildren()
 end
 
+-- Улучшенная функция поиска цели
 local function getTarget()
     local closest = nil
     local minDist = Config.MaxDistance
@@ -270,30 +272,31 @@ local function getTarget()
             local hum = player.Character:FindFirstChildOfClass("Humanoid")
             local part = player.Character:FindFirstChild(Config.TargetPart) 
             
-            if not part and Config.TargetPart == "LowerTorso" then
+            if not part then
                 part = player.Character:FindFirstChild("HumanoidRootPart")
             end
             
             if hum and hum.Health > 0 and part then
                 if Config.TeamCheck and player.Team == LocalPlayer.Team then continue end
                 
-                local isVisible = true
-                if Config.WallCheck then
-                    local rayOrigin = Camera.CFrame.Position
-                    local rayDirection = (part.Position - rayOrigin)
-                    local rayParams = RaycastParams.new()
-                    rayParams.FilterDescendantsInstances = {LocalPlayer.Character, Camera}
-                    rayParams.FilterType = Enum.RaycastFilterType.Exclude
-                    
-                    local rayResult = workspace:Raycast(rayOrigin, rayDirection, rayParams)
-                    if rayResult and not rayResult.Instance:IsDescendantOf(player.Character) then
-                        isVisible = false
+                local dist = (Camera.CFrame.Position - part.Position).Magnitude
+                
+                if dist <= minDist then
+                    local isVisible = true
+                    if Config.WallCheck then
+                        local rayOrigin = Camera.CFrame.Position
+                        local rayDirection = (part.Position - rayOrigin)
+                        local rayParams = RaycastParams.new()
+                        rayParams.FilterDescendantsInstances = {LocalPlayer.Character, Camera}
+                        rayParams.FilterType = Enum.RaycastFilterType.Exclude
+                        
+                        local rayResult = workspace:Raycast(rayOrigin, rayDirection, rayParams)
+                        if rayResult and not rayResult.Instance:IsDescendantOf(player.Character) then
+                            isVisible = false
+                        end
                     end
-                end
 
-                if isVisible then
-                    local dist = (Camera.CFrame.Position - part.Position).Magnitude
-                    if dist < minDist then
+                    if isVisible then
                         minDist = dist
                         closest = part
                     end
