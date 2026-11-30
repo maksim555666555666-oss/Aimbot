@@ -1,5 +1,5 @@
 --[[
-    BF | DARKANGEL V39 (Chams + Fly + Snappy Aim)
+    BF | GOJO SATORU ULTIMATE V44
 ]]
 
 local Players = game:GetService("Players")
@@ -11,92 +11,110 @@ local Camera = workspace.CurrentCamera
 
 local Config = {
     AimEnabled = false,
-    FOV = 300,
-    WallCheck = false, -- Отключено для резкого аима
-    TargetPart = "HumanoidRootPart", 
+    TargetPart = "UpperTorso",
     TeamCheck = false, 
     FlyEnabled = false,
     FlySpeed = 2,
     Noclip = false,
-    ChamsEnabled = false
+    ChamsEnabled = false,
+    WallCheck = true,
+    SmoothAim = true,
+    SpeedEnabled = false,
+    SpeedValue = 50
 }
 
 -- ============================================================
---  ЗАСТАВКА (SPLASH SCREEN)
+--  ЗАСТАВКА (DOMAIN EXPANSION)
 -- ============================================================
 local splash = Instance.new("ScreenGui")
-splash.Name = "Splash"
+splash.Name = "GojoSplash"
 splash.ResetOnSpawn = false
 splash.IgnoreGuiInset = true
 splash.Parent = game.CoreGui
 
 local bg = Instance.new("Frame")
 bg.Size = UDim2.new(1, 0, 1, 0)
-bg.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+bg.BackgroundColor3 = Color3.fromRGB(10, 0, 20)
 bg.BorderSizePixel = 0
 bg.Parent = splash
 
+local circle = Instance.new("Frame")
+circle.Size = UDim2.new(0, 0, 0, 0)
+circle.Position = UDim2.new(0.5, 0, 0.5, 0)
+circle.BackgroundColor3 = Color3.fromRGB(120, 0, 255)
+circle.BorderSizePixel = 0
+circle.Parent = splash
+Instance.new("UICorner", circle).CornerRadius = UDim.new(1, 0)
+
 local splashText = Instance.new("TextLabel")
-splashText.Size = UDim2.new(1, 0, 1, 0)
+splashText.Size = UDim2.new(1, 0, 0, 50)
+splashText.Position = UDim2.new(0, 0, 0.5, 60)
 splashText.BackgroundTransparency = 1
-splashText.Text = "СОБСТВЕННАЯ РАЗРАБОТКА ДАРКАНГЕЛА"
-splashText.TextColor3 = Color3.fromRGB(255, 0, 0)
+splashText.Text = "БЕСКОНЕЧНОСТЬ"
+splashText.TextColor3 = Color3.fromRGB(255, 255, 255)
 splashText.Font = Enum.Font.GothamBlack
-splashText.TextSize = 24
+splashText.TextSize = 36
+splashText.TextTransparency = 1
 splashText.Parent = splash
 
 task.spawn(function()
+    TweenService:Create(circle, TweenInfo.new(1, Enum.EasingStyle.Quint), {Size = UDim2.new(0, 800, 0, 800), Position = UDim2.new(0.5, -400, 0.5, -400)}):Play()
+    task.wait(0.5)
+    TweenService:Create(splashText, TweenInfo.new(0.5), {TextTransparency = 0}):Play()
+    
     task.wait(2)
     TweenService:Create(bg, TweenInfo.new(0.5), {BackgroundTransparency = 1}):Play()
+    TweenService:Create(circle, TweenInfo.new(0.5), {BackgroundTransparency = 1}):Play()
     TweenService:Create(splashText, TweenInfo.new(0.5), {TextTransparency = 1}):Play()
     task.wait(0.6)
     splash:Destroy()
 end)
 
 -- ============================================================
---  ОСНОВНОЕ МЕНЮ
+--  ОСНОВНОЕ МЕНЮ (GOJO STYLE)
 -- ============================================================
 local gui = Instance.new("ScreenGui")
-gui.Name = "DarkAngel_Hub"
+gui.Name = "GojoHub"
 gui.ResetOnSpawn = false
 gui.Parent = game.CoreGui
 
 local main = Instance.new("Frame")
-main.Size = UDim2.new(0, 300, 0, 360)
-main.Position = UDim2.new(0.5, -150, 0.5, -180)
-main.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
+main.Size = UDim2.new(0, 320, 0, 480)
+main.Position = UDim2.new(0.5, -160, 0.5, -240)
+main.BackgroundColor3 = Color3.fromRGB(15, 10, 25)
 main.Active = true
 main.Draggable = true
 main.Parent = gui
 Instance.new("UICorner", main).CornerRadius = UDim.new(0, 10)
 local stroke = Instance.new("UIStroke", main)
-stroke.Color = Color3.fromRGB(255, 0, 0)
+stroke.Color = Color3.fromRGB(180, 50, 255)
 stroke.Thickness = 2
 
 local title = Instance.new("TextLabel")
-title.Size = UDim2.new(1, -80, 0, 35)
-title.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
-title.Text = "  DARKANGEL V39"
-title.TextColor3 = Color3.fromRGB(255, 0, 0)
+title.Size = UDim2.new(1, -80, 0, 45)
+title.BackgroundColor3 = Color3.fromRGB(20, 10, 35)
+title.Text = "  GOJO ULTIMATE"
+title.TextColor3 = Color3.fromRGB(200, 100, 255)
 title.Font = Enum.Font.GothamBlack
+title.TextSize = 16
 title.TextXAlignment = Enum.TextXAlignment.Left
 title.Parent = main
 Instance.new("UICorner", title).CornerRadius = UDim.new(0, 10)
 
 local minBtn = Instance.new("TextButton")
 minBtn.Size = UDim2.new(0, 25, 0, 25)
-minBtn.Position = UDim2.new(1, -60, 0, 5)
-minBtn.BackgroundColor3 = Color3.fromRGB(255, 170, 0)
+minBtn.Position = UDim2.new(1, -60, 0, 10)
+minBtn.BackgroundColor3 = Color3.fromRGB(80, 40, 120)
 minBtn.Text = "-"
-minBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
+minBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
 minBtn.Font = Enum.Font.GothamBold
 minBtn.Parent = main
 Instance.new("UICorner", minBtn).CornerRadius = UDim.new(0, 4)
 
 local closeBtn = Instance.new("TextButton")
 closeBtn.Size = UDim2.new(0, 25, 0, 25)
-closeBtn.Position = UDim2.new(1, -30, 0, 5)
-closeBtn.BackgroundColor3 = Color3.fromRGB(255, 50, 50)
+closeBtn.Position = UDim2.new(1, -30, 0, 10)
+closeBtn.BackgroundColor3 = Color3.fromRGB(150, 20, 60)
 closeBtn.Text = "X"
 closeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
 closeBtn.Font = Enum.Font.GothamBold
@@ -105,11 +123,12 @@ Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(0, 4)
 closeBtn.MouseButton1Click:Connect(function() gui:Destroy() end)
 
 local floatBtn = Instance.new("TextButton")
-floatBtn.Size = UDim2.new(0, 50, 0, 50)
-floatBtn.Position = UDim2.new(0, 20, 0.5, -25)
-floatBtn.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
-floatBtn.Text = "DA"
+floatBtn.Size = UDim2.new(0, 60, 0, 60)
+floatBtn.Position = UDim2.new(0, 20, 0.5, -30)
+floatBtn.BackgroundColor3 = Color3.fromRGB(120, 0, 255)
+floatBtn.Text = "∞"
 floatBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+floatBtn.TextSize = 30
 floatBtn.Font = Enum.Font.GothamBlack
 floatBtn.Visible = false
 floatBtn.Parent = gui
@@ -122,7 +141,7 @@ local function createToggle(text, default, yPos, callback)
     local frame = Instance.new("Frame")
     frame.Size = UDim2.new(1, -20, 0, 35)
     frame.Position = UDim2.new(0, 10, 0, yPos)
-    frame.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+    frame.BackgroundColor3 = Color3.fromRGB(25, 15, 40)
     frame.Parent = main
     Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 6)
 
@@ -131,7 +150,7 @@ local function createToggle(text, default, yPos, callback)
     lbl.Position = UDim2.new(0, 10, 0, 0)
     lbl.BackgroundTransparency = 1
     lbl.Text = text
-    lbl.TextColor3 = Color3.fromRGB(220, 220, 220)
+    lbl.TextColor3 = Color3.fromRGB(220, 200, 255)
     lbl.Font = Enum.Font.GothamBold
     lbl.TextXAlignment = Enum.TextXAlignment.Left
     lbl.Parent = frame
@@ -139,7 +158,7 @@ local function createToggle(text, default, yPos, callback)
     local btn = Instance.new("TextButton")
     btn.Size = UDim2.new(0, 50, 0, 22)
     btn.Position = UDim2.new(1, -55, 0.5, -11)
-    btn.BackgroundColor3 = default and Color3.fromRGB(255, 0, 0) or Color3.fromRGB(45, 45, 50)
+    btn.BackgroundColor3 = default and Color3.fromRGB(120, 0, 255) or Color3.fromRGB(45, 30, 60)
     btn.Text = default and "ON" or "OFF"
     btn.TextColor3 = Color3.fromRGB(255, 255, 255)
     btn.Font = Enum.Font.GothamBold
@@ -149,34 +168,80 @@ local function createToggle(text, default, yPos, callback)
     local state = default
     btn.MouseButton1Click:Connect(function()
         state = not state
-        btn.BackgroundColor3 = state and Color3.fromRGB(255, 0, 0) or Color3.fromRGB(45, 45, 50)
+        btn.BackgroundColor3 = state and Color3.fromRGB(120, 0, 255) or Color3.fromRGB(45, 30, 60)
         btn.Text = state and "ON" or "OFF"
         callback(state)
     end)
 end
 
-createToggle("Aimbot (ВКЛ/ВЫКЛ)", Config.AimEnabled, 45, function(v) Config.AimEnabled = v end)
-createToggle("Chams (Красные враги)", Config.ChamsEnabled, 85, function(v) Config.ChamsEnabled = v end)
-createToggle("Fly (Полет)", Config.FlyEnabled, 125, function(v) Config.FlyEnabled = v end)
-createToggle("Noclip (Сквозь стены)", Config.Noclip, 165, function(v) Config.Noclip = v end)
-createToggle("TeamCheck", Config.TeamCheck, 205, function(v) Config.TeamCheck = v end)
+local function createSelector(text, yPos)
+    local frame = Instance.new("Frame")
+    frame.Size = UDim2.new(1, -20, 0, 35)
+    frame.Position = UDim2.new(0, 10, 0, yPos)
+    frame.BackgroundColor3 = Color3.fromRGB(25, 15, 40)
+    frame.Parent = main
+    Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 6)
+
+    local lbl = Instance.new("TextLabel")
+    lbl.Size = UDim2.new(0, 100, 1, 0)
+    lbl.Position = UDim2.new(0, 10, 0, 0)
+    lbl.BackgroundTransparency = 1
+    lbl.Text = text
+    lbl.TextColor3 = Color3.fromRGB(220, 200, 255)
+    lbl.Font = Enum.Font.GothamBold
+    lbl.TextXAlignment = Enum.TextXAlignment.Left
+    lbl.Parent = frame
+
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0, 120, 0, 22)
+    btn.Position = UDim2.new(1, -130, 0.5, -11)
+    btn.BackgroundColor3 = Color3.fromRGB(45, 30, 60)
+    btn.Text = "Body (Тело)"
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.Font = Enum.Font.GothamBold
+    btn.Parent = frame
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 4)
+
+    local modes = {"Head (Голова)", "Body (Тело)", "Legs (Ноги)"}
+    local currentMode = 2
+
+    btn.MouseButton1Click:Connect(function()
+        currentMode = currentMode % 3 + 1
+        btn.Text = modes[currentMode]
+        
+        if currentMode == 1 then Config.TargetPart = "Head"
+        elseif currentMode == 2 then Config.TargetPart = "UpperTorso"
+        else Config.TargetPart = "LowerTorso" end
+        
+        btn.Size = UDim2.new(0, 110, 0, 20)
+        TweenService:Create(btn, TweenInfo.new(0.1), {Size = UDim2.new(0, 120, 0, 22)}):Play()
+    end)
+end
+
+createToggle("Aimbot 360", Config.AimEnabled, 55, function(v) Config.AimEnabled = v end)
+createToggle("Smooth Aim (Плавно)", Config.SmoothAim, 95, function(v) Config.SmoothAim = v end)
+createSelector("Target Part", 135)
+createToggle("WallCheck (Стены)", Config.WallCheck, 175, function(v) Config.WallCheck = v end)
+createToggle("Chams", Config.ChamsEnabled, 215, function(v) Config.ChamsEnabled = v end)
+createToggle("Fly", Config.FlyEnabled, 255, function(v) Config.FlyEnabled = v end)
+createToggle("Noclip", Config.Noclip, 295, function(v) Config.Noclip = v end)
+createToggle("Speed Hack", Config.SpeedEnabled, 335, function(v) Config.SpeedEnabled = v end)
+createToggle("TeamCheck", Config.TeamCheck, 375, function(v) Config.TeamCheck = v end)
 
 -- ============================================================
 --  ЛОГИКА
 -- ============================================================
 
--- Логика Чамсов (Подсветка)
 task.spawn(function()
     while task.wait(0.5) do
         if Config.ChamsEnabled then
             for _, player in ipairs(Players:GetPlayers()) do
                 if player ~= LocalPlayer and player.Character then
                     if Config.TeamCheck and player.Team == LocalPlayer.Team then continue end
-                    
                     for _, part in ipairs(player.Character:GetDescendants()) do
                         if part:IsA("BasePart") then
                             part.Material = Enum.Material.Neon
-                            part.Color = Color3.fromRGB(255, 0, 0)
+                            part.Color = Color3.fromRGB(150, 0, 255)
                         end
                     end
                 end
@@ -185,22 +250,38 @@ task.spawn(function()
     end
 end)
 
--- Аимбот
-local function getTarget()
+local function getTarget360()
     local closest = nil
-    local minDist = Config.FOV
+    local minDist = math.huge
 
     for _, player in ipairs(Players:GetPlayers()) do
         if player ~= LocalPlayer and player.Character then
             local hum = player.Character:FindFirstChildOfClass("Humanoid")
             local part = player.Character:FindFirstChild(Config.TargetPart) 
             
+            if not part and Config.TargetPart == "LowerTorso" then
+                part = player.Character:FindFirstChild("HumanoidRootPart")
+            end
+            
             if hum and hum.Health > 0 and part then
                 if Config.TeamCheck and player.Team == LocalPlayer.Team then continue end
                 
-                local screenPos, onScreen = Camera:WorldToViewportPoint(part.Position)
-                if onScreen then
-                    local dist = (Vector2.new(screenPos.X, screenPos.Y) - Vector2.new(Camera.ViewportSize.X / 2, Camera.ViewportSize.Y / 2)).Magnitude
+                local isVisible = true
+                if Config.WallCheck then
+                    local rayOrigin = Camera.CFrame.Position
+                    local rayDirection = (part.Position - rayOrigin)
+                    local rayParams = RaycastParams.new()
+                    rayParams.FilterDescendantsInstances = {LocalPlayer.Character, Camera}
+                    rayParams.FilterType = Enum.RaycastFilterType.Exclude
+                    
+                    local rayResult = workspace:Raycast(rayOrigin, rayDirection, rayParams)
+                    if rayResult and not rayResult.Instance:IsDescendantOf(player.Character) then
+                        isVisible = false
+                    end
+                end
+
+                if isVisible then
+                    local dist = (Camera.CFrame.Position - part.Position).Magnitude
                     if dist < minDist then
                         minDist = dist
                         closest = part
@@ -212,21 +293,24 @@ local function getTarget()
     return closest
 end
 
--- Основной цикл (Аим, Флай, Ноклип)
 RunService.RenderStepped:Connect(function()
-    -- Резкий Аимбот
     if Config.AimEnabled then
-        local target = getTarget()
+        local target = getTarget360()
         if target then
-            -- Мгновенное наведение (без плавности)
-            Camera.CFrame = CFrame.lookAt(Camera.CFrame.Position, target.Position)
+            local targetCF = CFrame.lookAt(Camera.CFrame.Position, target.Position)
+            if Config.SmoothAim then
+                Camera.CFrame = Camera.CFrame:Lerp(targetCF, 0.2)
+            else
+                Camera.CFrame = targetCF
+            end
         end
     end
 
-    -- Полет (Fly) и Ноклип
     if LocalPlayer.Character then
         local hrp = LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
-        if hrp then
+        local hum = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+        
+        if hrp and hum then
             if Config.FlyEnabled then
                 local moveDir = Vector3.new()
                 if UserInputService:IsKeyDown(Enum.KeyCode.W) then moveDir += Camera.CFrame.LookVector end
@@ -236,8 +320,17 @@ RunService.RenderStepped:Connect(function()
                 if UserInputService:IsKeyDown(Enum.KeyCode.Space) then moveDir += Vector3.new(0, 1, 0) end
                 if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then moveDir -= Vector3.new(0, 1, 0) end
 
-                -- Перемещение через CFrame (без физики)
-                hrp.CFrame = hrp.CFrame + (moveDir.Unit * Config.FlySpeed)
+                if moveDir.Magnitude > 0 then
+                    hrp.Velocity = moveDir.Unit * (Config.FlySpeed * 20)
+                else
+                    hrp.Velocity = Vector3.new(0, 0, 0)
+                end
+            end
+
+            if Config.SpeedEnabled then
+                hum.WalkSpeed = Config.SpeedValue
+            else
+                hum.WalkSpeed = 16
             end
 
             if Config.Noclip then
