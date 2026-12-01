@@ -1,5 +1,5 @@
 --[[
-    Blox Fruits | AUTO COMBO V59 (All in One)
+    Blox Fruits | ULTIMATE AUTO COMBO V60
 ]]
 
 local Players = game:GetService("Players")
@@ -13,14 +13,14 @@ local Config = {
     IsKiting = false,
     LastComboTime = 0,
     CooldownTime = 6, 
-    ChaseDistance = 150 
+    ChaseDistance = 300 -- Радиус поиска 300м (видит далеко убежавших)
 }
 
 -- ============================================================
---  МЕНЮ (1 Кнопка)
+--  МЕНЮ
 -- ============================================================
 local gui = Instance.new("ScreenGui")
-gui.Name = "AutoComboV59"
+gui.Name = "AutoComboV60"
 gui.ResetOnSpawn = false
 gui.Parent = game.CoreGui
 
@@ -36,11 +36,10 @@ local stroke = Instance.new("UIStroke", main)
 stroke.Color = Color3.fromRGB(180, 50, 255)
 stroke.Thickness = 2
 
--- Заголовок
 local title = Instance.new("TextLabel")
 title.Size = UDim2.new(1, -80, 0, 45)
 title.BackgroundColor3 = Color3.fromRGB(20, 10, 35)
-title.Text = "  AUTO COMBO V59"
+title.Text = "  AUTO COMBO V60"
 title.TextColor3 = Color3.fromRGB(200, 100, 255)
 title.Font = Enum.Font.GothamBlack
 title.TextXAlignment = Enum.TextXAlignment.Left
@@ -58,7 +57,6 @@ closeBtn.Parent = main
 Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(0, 4)
 closeBtn.MouseButton1Click:Connect(function() gui:Destroy() end)
 
--- Статус
 local statusLbl = Instance.new("TextLabel")
 statusLbl.Size = UDim2.new(1, -20, 0, 30)
 statusLbl.Position = UDim2.new(0, 10, 0, 50)
@@ -69,7 +67,6 @@ statusLbl.Font = Enum.Font.GothamBold
 statusLbl.Parent = main
 Instance.new("UICorner", statusLbl).CornerRadius = UDim.new(0, 6)
 
--- Функция тумблера
 local function createToggle(text, default, yPos, callback)
     local frame = Instance.new("Frame")
     frame.Size = UDim2.new(1, -20, 0, 45)
@@ -108,7 +105,7 @@ local function createToggle(text, default, yPos, callback)
     end)
 end
 
-createToggle("Auto Combo (Всё в 1)", Config.AutoCombo, 90, function(v) Config.AutoCombo = v end)
+createToggle("Auto Combo", Config.AutoCombo, 90, function(v) Config.AutoCombo = v end)
 
 -- ============================================================
 --  ЛОГИКА
@@ -125,6 +122,21 @@ end
 local function equipSlot(slot)
     pressKey(slot)
     task.wait(0.3)
+end
+
+-- Проверка видимости (Аимбот не палит через стены)
+local function isVisible(targetHrp)
+    local rayOrigin = Camera.CFrame.Position
+    local rayDirection = (targetHrp.Position - rayOrigin)
+    local rayParams = RaycastParams.new()
+    rayParams.FilterDescendantsInstances = {LocalPlayer.Character, Camera}
+    rayParams.FilterType = Enum.RaycastFilterType.Exclude
+    
+    local rayResult = workspace:Raycast(rayOrigin, rayDirection, rayParams)
+    if rayResult then
+        return false -- За стеной
+    end
+    return true -- Виден
 end
 
 local function getTarget()
@@ -162,11 +174,11 @@ RunService.RenderStepped:Connect(function()
     -- Логика КД
     if tick() - Config.LastComboTime > Config.CooldownTime then
         Config.IsKiting = false
-        statusLbl.Text = "Статус: Атака (Поиск цели)"
+        statusLbl.Text = "Статус: Атака"
         statusLbl.TextColor3 = Color3.fromRGB(0, 255, 0)
     else
         Config.IsKiting = true
-        statusLbl.Text = "Статус: Убегание (КД)"
+        statusLbl.Text = "Статус: Убегание"
         statusLbl.TextColor3 = Color3.fromRGB(255, 150, 0)
     end
     
@@ -177,42 +189,61 @@ RunService.RenderStepped:Connect(function()
         if targetHrp and targetHum then
             local dist = (myHrp.Position - targetHrp.Position).Magnitude
             
-            -- РЕЖИМ УБЕГАНИЯ (Летим вверх и от цели)
+            -- Режим убегания
             if Config.IsKiting then
                 local direction = (myHrp.Position - targetHrp.Position).Unit
                 myHrp.CFrame = myHrp.CFrame + (direction * 8) + Vector3.new(0, 3, 0)
             else
-                -- РЕЖИМ АТАКИ (Летим к цели)
-                Camera.CFrame = CFrame.lookAt(Camera.CFrame.Position, targetHrp.Position)
-                
-                if dist > 15 then
-                    myHrp.CFrame = myHrp.CFrame:Lerp(CFrame.new(targetHrp.Position + Vector3.new(0, 3, 0)), 0.2)
+                -- РЕЖИМ АТАКИ
+                -- 1. Резкий аим (только если видно)
+                if isVisible(targetHrp) then
+                    Camera.CFrame = CFrame.lookAt(Camera.CFrame.Position, targetHrp.Position)
                 end
                 
-                -- КОМБО (Если близко)
-                if dist < 20 then
-                    Config.LastComboTime = tick()
+                -- 2. Полет к цели, если далеко
+                if dist > 20 then
+                    statusLbl.Text = "Статус: Полет к цели (" .. math.floor(dist) .. "m)"
+                    -- Летим по прямой на высоте
+                    myHrp.CFrame = myHrp.CFrame:Lerp(CFrame.new(targetHrp.Position + Vector3.new(0, 5, 0)), 0.2)
+                end
+                
+                -- 3. Спуск и Комбо (Если подлетели на 10-20 метров)
+                if dist <= 20 then
                     statusLbl.Text = "Статус: КОМБО!"
                     statusLbl.TextColor3 = Color3.fromRGB(255, 0, 0)
                     
-                    -- 1. Портал (Слот 1)
+                    -- Спускаемся на землю
+                    if myHrp.Position.Y > targetHrp.Position.Y + 5 then
+                        myHrp.CFrame = CFrame.new(myHrp.Position.X, targetHrp.Position.Y + 3, myHrp.Position.Z)
+                    end
+                    
+                    -- Запускаем комбо
+                    Config.LastComboTime = tick()
+                    
+                    -- 1. Portal Z (Слот 1)
                     equipSlot(Enum.KeyCode.One)
                     pressKey(Enum.KeyCode.Z)
                     task.wait(0.3)
                     
-                    -- 2. CDK (Слот 2)
+                    -- 2. CDK Z (Слот 2)
                     equipSlot(Enum.KeyCode.Two)
                     pressKey(Enum.KeyCode.Z)
                     task.wait(0.3)
+                    
+                    -- 3. CDK X
                     pressKey(Enum.KeyCode.X)
                     task.wait(0.4)
                     
-                    -- 3. Godhuman (Слот 3)
+                    -- 4. Godhuman Z (Слот 3)
                     equipSlot(Enum.KeyCode.Three)
                     pressKey(Enum.KeyCode.Z)
                     task.wait(0.3)
+                    
+                    -- 5. Godhuman C
                     pressKey(Enum.KeyCode.C)
                     task.wait(0.4)
+                    
+                    -- 6. Godhuman X
                     pressKey(Enum.KeyCode.X)
                     task.wait(0.5)
                 end
