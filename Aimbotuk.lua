@@ -1,88 +1,33 @@
 --[[
-    BF | GOJO SATORU ULTIMATE V51 (Fixed Aimbot + WallCheck)
+    Blox Fruits | AUTO COMBO V59 (All in One)
 ]]
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
-local TweenService = game:GetService("TweenService")
-local Lighting = game:GetService("Lighting")
+local VirtualUser = game:GetService("VirtualUser")
 local LocalPlayer = Players.LocalPlayer
 local Camera = workspace.CurrentCamera
 
 local Config = {
-    AimEnabled = false,
-    TargetPart = "UpperTorso",
-    TeamCheck = false, 
-    FlyEnabled = false,
-    FlySpeed = 2,
-    Noclip = false,
-    EspEnabled = false,
-    WallCheck = true,
-    SpeedEnabled = false,
-    SpeedValue = 50,
-    MaxDistance = 700,
-    FpsBoost = false
+    AutoCombo = false,
+    IsKiting = false,
+    LastComboTime = 0,
+    CooldownTime = 6, 
+    ChaseDistance = 150 
 }
 
 -- ============================================================
---  ЗАСТАВКА
--- ============================================================
-local splash = Instance.new("ScreenGui")
-splash.Name = "GojoSplash"
-splash.ResetOnSpawn = false
-splash.IgnoreGuiInset = true
-splash.Parent = game.CoreGui
-
-local bg = Instance.new("Frame")
-bg.Size = UDim2.new(1, 0, 1, 0)
-bg.BackgroundColor3 = Color3.fromRGB(10, 0, 20)
-bg.BorderSizePixel = 0
-bg.Parent = splash
-
-local circle = Instance.new("Frame")
-circle.Size = UDim2.new(0, 0, 0, 0)
-circle.Position = UDim2.new(0.5, 0, 0.5, 0)
-circle.BackgroundColor3 = Color3.fromRGB(120, 0, 255)
-circle.BorderSizePixel = 0
-circle.Parent = splash
-Instance.new("UICorner", circle).CornerRadius = UDim.new(1, 0)
-
-local splashText = Instance.new("TextLabel")
-splashText.Size = UDim2.new(1, 0, 0, 50)
-splashText.Position = UDim2.new(0, 0, 0.5, 60)
-splashText.BackgroundTransparency = 1
-splashText.Text = "БЕСКОНЕЧНОСТЬ"
-splashText.TextColor3 = Color3.fromRGB(255, 255, 255)
-splashText.Font = Enum.Font.GothamBlack
-splashText.TextSize = 36
-splashText.TextTransparency = 1
-splashText.Parent = splash
-
-task.spawn(function()
-    TweenService:Create(circle, TweenInfo.new(1, Enum.EasingStyle.Quint), {Size = UDim2.new(0, 800, 0, 800), Position = UDim2.new(0.5, -400, 0.5, -400)}):Play()
-    task.wait(0.5)
-    TweenService:Create(splashText, TweenInfo.new(0.5), {TextTransparency = 0}):Play()
-    task.wait(2)
-    TweenService:Create(bg, TweenInfo.new(0.5), {BackgroundTransparency = 1}):Play()
-    TweenService:Create(circle, TweenInfo.new(0.5), {BackgroundTransparency = 1}):Play()
-    TweenService:Create(splashText, TweenInfo.new(0.5), {TextTransparency = 1}):Play()
-    task.wait(0.6)
-    splash:Destroy()
-end)
-
--- ============================================================
---  ОСНОВНОЕ МЕНЮ
+--  МЕНЮ (1 Кнопка)
 -- ============================================================
 local gui = Instance.new("ScreenGui")
-gui.Name = "GojoHub"
+gui.Name = "AutoComboV59"
 gui.ResetOnSpawn = false
 gui.Parent = game.CoreGui
 
 local main = Instance.new("Frame")
-main.Size = UDim2.new(0, 320, 0, 520)
-main.Position = UDim2.new(0.5, -160, 0.5, -260)
-main.BackgroundColor3 = Color3.fromRGB(15, 10, 25)
+main.Size = UDim2.new(0, 320, 0, 180)
+main.Position = UDim2.new(0.5, -160, 0.5, -90)
+main.BackgroundColor3 = Color3.fromRGB(10, 10, 15)
 main.Active = true
 main.Draggable = true
 main.Parent = gui
@@ -91,31 +36,21 @@ local stroke = Instance.new("UIStroke", main)
 stroke.Color = Color3.fromRGB(180, 50, 255)
 stroke.Thickness = 2
 
+-- Заголовок
 local title = Instance.new("TextLabel")
 title.Size = UDim2.new(1, -80, 0, 45)
 title.BackgroundColor3 = Color3.fromRGB(20, 10, 35)
-title.Text = "  GOJO V51"
+title.Text = "  AUTO COMBO V59"
 title.TextColor3 = Color3.fromRGB(200, 100, 255)
 title.Font = Enum.Font.GothamBlack
-title.TextSize = 16
 title.TextXAlignment = Enum.TextXAlignment.Left
 title.Parent = main
 Instance.new("UICorner", title).CornerRadius = UDim.new(0, 10)
 
-local minBtn = Instance.new("TextButton")
-minBtn.Size = UDim2.new(0, 25, 0, 25)
-minBtn.Position = UDim2.new(1, -60, 0, 10)
-minBtn.BackgroundColor3 = Color3.fromRGB(80, 40, 120)
-minBtn.Text = "-"
-minBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-minBtn.Font = Enum.Font.GothamBold
-minBtn.Parent = main
-Instance.new("UICorner", minBtn).CornerRadius = UDim.new(0, 4)
-
 local closeBtn = Instance.new("TextButton")
 closeBtn.Size = UDim2.new(0, 25, 0, 25)
 closeBtn.Position = UDim2.new(1, -30, 0, 10)
-closeBtn.BackgroundColor3 = Color3.fromRGB(150, 20, 60)
+closeBtn.BackgroundColor3 = Color3.fromRGB(255, 50, 50)
 closeBtn.Text = "X"
 closeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
 closeBtn.Font = Enum.Font.GothamBold
@@ -123,26 +58,23 @@ closeBtn.Parent = main
 Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(0, 4)
 closeBtn.MouseButton1Click:Connect(function() gui:Destroy() end)
 
-local floatBtn = Instance.new("TextButton")
-floatBtn.Size = UDim2.new(0, 60, 0, 60)
-floatBtn.Position = UDim2.new(0, 20, 0.5, -30)
-floatBtn.BackgroundColor3 = Color3.fromRGB(120, 0, 255)
-floatBtn.Text = "∞"
-floatBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-floatBtn.TextSize = 30
-floatBtn.Font = Enum.Font.GothamBlack
-floatBtn.Visible = false
-floatBtn.Parent = gui
-Instance.new("UICorner", floatBtn).CornerRadius = UDim.new(1, 0)
+-- Статус
+local statusLbl = Instance.new("TextLabel")
+statusLbl.Size = UDim2.new(1, -20, 0, 30)
+statusLbl.Position = UDim2.new(0, 10, 0, 50)
+statusLbl.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+statusLbl.Text = "Статус: Ожидание"
+statusLbl.TextColor3 = Color3.fromRGB(200, 200, 200)
+statusLbl.Font = Enum.Font.GothamBold
+statusLbl.Parent = main
+Instance.new("UICorner", statusLbl).CornerRadius = UDim.new(0, 6)
 
-minBtn.MouseButton1Click:Connect(function() main.Visible = false; floatBtn.Visible = true end)
-floatBtn.MouseButton1Click:Connect(function() main.Visible = true; floatBtn.Visible = false end)
-
+-- Функция тумблера
 local function createToggle(text, default, yPos, callback)
     local frame = Instance.new("Frame")
-    frame.Size = UDim2.new(1, -20, 0, 35)
+    frame.Size = UDim2.new(1, -20, 0, 45)
     frame.Position = UDim2.new(0, 10, 0, yPos)
-    frame.BackgroundColor3 = Color3.fromRGB(25, 15, 40)
+    frame.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
     frame.Parent = main
     Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 6)
 
@@ -151,17 +83,17 @@ local function createToggle(text, default, yPos, callback)
     lbl.Position = UDim2.new(0, 10, 0, 0)
     lbl.BackgroundTransparency = 1
     lbl.Text = text
-    lbl.TextColor3 = Color3.fromRGB(220, 200, 255)
+    lbl.TextColor3 = Color3.fromRGB(220, 220, 220)
     lbl.Font = Enum.Font.GothamBold
     lbl.TextXAlignment = Enum.TextXAlignment.Left
     lbl.Parent = frame
 
     local btn = Instance.new("TextButton")
-    btn.Size = UDim2.new(0, 50, 0, 22)
-    btn.Position = UDim2.new(1, -55, 0.5, -11)
-    btn.BackgroundColor3 = default and Color3.fromRGB(120, 0, 255) or Color3.fromRGB(45, 30, 60)
+    btn.Size = UDim2.new(0, 70, 0, 25)
+    btn.Position = UDim2.new(1, -75, 0.5, -12.5)
+    btn.BackgroundColor3 = default and Color3.fromRGB(180, 50, 255) or Color3.fromRGB(45, 45, 50)
     btn.Text = default and "ON" or "OFF"
-    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.TextColor3 = default and Color3.fromRGB(0,0,0) or Color3.fromRGB(255, 255, 255)
     btn.Font = Enum.Font.GothamBold
     btn.Parent = frame
     Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 4)
@@ -169,137 +101,46 @@ local function createToggle(text, default, yPos, callback)
     local state = default
     btn.MouseButton1Click:Connect(function()
         state = not state
-        btn.BackgroundColor3 = state and Color3.fromRGB(120, 0, 255) or Color3.fromRGB(45, 30, 60)
+        btn.BackgroundColor3 = state and Color3.fromRGB(180, 50, 255) or Color3.fromRGB(45, 45, 50)
         btn.Text = state and "ON" or "OFF"
+        btn.TextColor3 = state and Color3.fromRGB(0,0,0) or Color3.fromRGB(255, 255, 255)
         callback(state)
     end)
 end
 
-local function createSelector(text, yPos)
-    local frame = Instance.new("Frame")
-    frame.Size = UDim2.new(1, -20, 0, 35)
-    frame.Position = UDim2.new(0, 10, 0, yPos)
-    frame.BackgroundColor3 = Color3.fromRGB(25, 15, 40)
-    frame.Parent = main
-    Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 6)
-
-    local lbl = Instance.new("TextLabel")
-    lbl.Size = UDim2.new(0, 100, 1, 0)
-    lbl.Position = UDim2.new(0, 10, 0, 0)
-    lbl.BackgroundTransparency = 1
-    lbl.Text = text
-    lbl.TextColor3 = Color3.fromRGB(220, 200, 255)
-    lbl.Font = Enum.Font.GothamBold
-    lbl.TextXAlignment = Enum.TextXAlignment.Left
-    lbl.Parent = frame
-
-    local btn = Instance.new("TextButton")
-    btn.Size = UDim2.new(0, 120, 0, 22)
-    btn.Position = UDim2.new(1, -130, 0.5, -11)
-    btn.BackgroundColor3 = Color3.fromRGB(45, 30, 60)
-    btn.Text = "Body (Тело)"
-    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
-    btn.Font = Enum.Font.GothamBold
-    btn.Parent = frame
-    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 4)
-
-    local modes = {"Head (Голова)", "Body (Тело)", "Legs (Ноги)"}
-    local currentMode = 2
-
-    btn.MouseButton1Click:Connect(function()
-        currentMode = currentMode % 3 + 1
-        btn.Text = modes[currentMode]
-        if currentMode == 1 then Config.TargetPart = "Head"
-        elseif currentMode == 2 then Config.TargetPart = "UpperTorso"
-        else Config.TargetPart = "LowerTorso" end
-    end)
-end
-
-createToggle("Aimbot (Lock-On)", Config.AimEnabled, 55, function(v) Config.AimEnabled = v end)
-createSelector("Target Part", 95)
-createToggle("WallCheck (Стены)", Config.WallCheck, 135, function(v) Config.WallCheck = v end)
-createToggle("ESP (Боксы)", Config.EspEnabled, 175, function(v) Config.EspEnabled = v end)
-createToggle("FPS Boost", Config.FpsBoost, 215, function(v) 
-    Config.FpsBoost = v
-    if v then
-        Lighting.GlobalShadows = false
-        Lighting.FogEnd = 9e9
-        Lighting.Brightness = 0
-    else
-        Lighting.GlobalShadows = true
-        Lighting.Brightness = 1
-    end
-end)
-createToggle("Fly", Config.FlyEnabled, 255, function(v) Config.FlyEnabled = v end)
-createToggle("Noclip", Config.Noclip, 295, function(v) Config.Noclip = v end)
-createToggle("Speed Hack", Config.SpeedEnabled, 335, function(v) Config.SpeedEnabled = v end)
-createToggle("TeamCheck", Config.TeamCheck, 375, function(v) Config.TeamCheck = v end)
+createToggle("Auto Combo (Всё в 1)", Config.AutoCombo, 90, function(v) Config.AutoCombo = v end)
 
 -- ============================================================
 --  ЛОГИКА
 -- ============================================================
 
-local espFolder = Instance.new("Folder")
-espFolder.Name = "ESP_Folder"
-espFolder.Parent = game.CoreGui
-
-local function createESP(player)
-    local char = player.Character
-    if not char or not char:FindFirstChild("HumanoidRootPart") or espFolder:FindFirstChild(player.Name) then return end
-    
-    local box = Instance.new("BoxHandleAdornment")
-    box.Name = player.Name .. "_Box"
-    box.Adornee = char.HumanoidRootPart
-    box.Size = Vector3.new(4, 6, 4)
-    box.AlwaysOnTop = true
-    box.ZIndex = 5
-    box.Transparency = 0.5
-    box.Color3 = Color3.fromRGB(255, 0, 0)
-    box.Parent = espFolder
+local function pressKey(key)
+    VirtualUser:CaptureController()
+    VirtualUser:ClickButton1(Vector2.new())
+    keypress(key)
+    task.wait(0.15)
+    keyrelease(key)
 end
 
-local function clearESP()
-    espFolder:ClearAllChildren()
+local function equipSlot(slot)
+    pressKey(slot)
+    task.wait(0.3)
 end
 
--- Улучшенная функция поиска цели
 local function getTarget()
     local closest = nil
-    local minDist = Config.MaxDistance
+    local minDist = Config.ChaseDistance
 
     for _, player in ipairs(Players:GetPlayers()) do
         if player ~= LocalPlayer and player.Character then
             local hum = player.Character:FindFirstChildOfClass("Humanoid")
-            local part = player.Character:FindFirstChild(Config.TargetPart) 
+            local hrp = player.Character:FindFirstChild("HumanoidRootPart")
             
-            if not part then
-                part = player.Character:FindFirstChild("HumanoidRootPart")
-            end
-            
-            if hum and hum.Health > 0 and part then
-                if Config.TeamCheck and player.Team == LocalPlayer.Team then continue end
-                
-                local dist = (Camera.CFrame.Position - part.Position).Magnitude
-                
-                if dist <= minDist then
-                    local isVisible = true
-                    if Config.WallCheck then
-                        local rayOrigin = Camera.CFrame.Position
-                        local rayDirection = (part.Position - rayOrigin)
-                        local rayParams = RaycastParams.new()
-                        rayParams.FilterDescendantsInstances = {LocalPlayer.Character, Camera}
-                        rayParams.FilterType = Enum.RaycastFilterType.Exclude
-                        
-                        local rayResult = workspace:Raycast(rayOrigin, rayDirection, rayParams)
-                        if rayResult and not rayResult.Instance:IsDescendantOf(player.Character) then
-                            isVisible = false
-                        end
-                    end
-
-                    if isVisible then
-                        minDist = dist
-                        closest = part
-                    end
+            if hum and hum.Health > 0 and hrp then
+                local dist = (LocalPlayer.Character.HumanoidRootPart.Position - hrp.Position).Magnitude
+                if dist < minDist then
+                    minDist = dist
+                    closest = player
                 end
             end
         end
@@ -308,57 +149,72 @@ local function getTarget()
 end
 
 RunService.RenderStepped:Connect(function()
-    if Config.EspEnabled then
-        for _, player in ipairs(Players:GetPlayers()) do
-            if player ~= LocalPlayer then
-                if not espFolder:FindFirstChild(player.Name) then
-                    createESP(player)
-                end
-            end
-        end
+    if not Config.AutoCombo then 
+        statusLbl.Text = "Статус: Ожидание"
+        statusLbl.TextColor3 = Color3.fromRGB(200, 200, 200)
+        return 
+    end
+    if not LocalPlayer.Character or not LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then return end
+    
+    local myHrp = LocalPlayer.Character.HumanoidRootPart
+    local target = getTarget()
+    
+    -- Логика КД
+    if tick() - Config.LastComboTime > Config.CooldownTime then
+        Config.IsKiting = false
+        statusLbl.Text = "Статус: Атака (Поиск цели)"
+        statusLbl.TextColor3 = Color3.fromRGB(0, 255, 0)
     else
-        if #espFolder:GetChildren() > 0 then clearESP() end
+        Config.IsKiting = true
+        statusLbl.Text = "Статус: Убегание (КД)"
+        statusLbl.TextColor3 = Color3.fromRGB(255, 150, 0)
     end
-
-    if Config.AimEnabled then
-        local target = getTarget()
-        if target then
-            Camera.CFrame = CFrame.lookAt(Camera.CFrame.Position, target.Position)
-        end
-    end
-
-    if LocalPlayer.Character then
-        local hrp = LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
-        local hum = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+    
+    if target and target.Character then
+        local targetHrp = target.Character:FindFirstChild("HumanoidRootPart")
+        local targetHum = target.Character:FindFirstChildOfClass("Humanoid")
         
-        if hrp and hum then
-            if Config.FlyEnabled then
-                local moveDir = Vector3.new()
-                if UserInputService:IsKeyDown(Enum.KeyCode.W) then moveDir += Camera.CFrame.LookVector end
-                if UserInputService:IsKeyDown(Enum.KeyCode.S) then moveDir -= Camera.CFrame.LookVector end
-                if UserInputService:IsKeyDown(Enum.KeyCode.A) then moveDir -= Camera.CFrame.RightVector end
-                if UserInputService:IsKeyDown(Enum.KeyCode.D) then moveDir += Camera.CFrame.RightVector end
-                if UserInputService:IsKeyDown(Enum.KeyCode.Space) then moveDir += Vector3.new(0, 1, 0) end
-                if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then moveDir -= Vector3.new(0, 1, 0) end
-
-                if moveDir.Magnitude > 0 then
-                    hrp.Velocity = moveDir.Unit * (Config.FlySpeed * 20)
-                else
-                    hrp.Velocity = Vector3.new(0, 0, 0)
-                end
-            end
-
-            if Config.SpeedEnabled then
-                hum.WalkSpeed = Config.SpeedValue
+        if targetHrp and targetHum then
+            local dist = (myHrp.Position - targetHrp.Position).Magnitude
+            
+            -- РЕЖИМ УБЕГАНИЯ (Летим вверх и от цели)
+            if Config.IsKiting then
+                local direction = (myHrp.Position - targetHrp.Position).Unit
+                myHrp.CFrame = myHrp.CFrame + (direction * 8) + Vector3.new(0, 3, 0)
             else
-                hum.WalkSpeed = 16
-            end
-
-            if Config.Noclip then
-                for _, v in ipairs(LocalPlayer.Character:GetDescendants()) do
-                    if v:IsA("BasePart") and v.CanCollide then
-                        v.CanCollide = false
-                    end
+                -- РЕЖИМ АТАКИ (Летим к цели)
+                Camera.CFrame = CFrame.lookAt(Camera.CFrame.Position, targetHrp.Position)
+                
+                if dist > 15 then
+                    myHrp.CFrame = myHrp.CFrame:Lerp(CFrame.new(targetHrp.Position + Vector3.new(0, 3, 0)), 0.2)
+                end
+                
+                -- КОМБО (Если близко)
+                if dist < 20 then
+                    Config.LastComboTime = tick()
+                    statusLbl.Text = "Статус: КОМБО!"
+                    statusLbl.TextColor3 = Color3.fromRGB(255, 0, 0)
+                    
+                    -- 1. Портал (Слот 1)
+                    equipSlot(Enum.KeyCode.One)
+                    pressKey(Enum.KeyCode.Z)
+                    task.wait(0.3)
+                    
+                    -- 2. CDK (Слот 2)
+                    equipSlot(Enum.KeyCode.Two)
+                    pressKey(Enum.KeyCode.Z)
+                    task.wait(0.3)
+                    pressKey(Enum.KeyCode.X)
+                    task.wait(0.4)
+                    
+                    -- 3. Godhuman (Слот 3)
+                    equipSlot(Enum.KeyCode.Three)
+                    pressKey(Enum.KeyCode.Z)
+                    task.wait(0.3)
+                    pressKey(Enum.KeyCode.C)
+                    task.wait(0.4)
+                    pressKey(Enum.KeyCode.X)
+                    task.wait(0.5)
                 end
             end
         end
