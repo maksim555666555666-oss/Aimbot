@@ -1,5 +1,5 @@
 --[[
-    BF | GOJO SATORU ULTIMATE V52 (Target Lock)
+    BF | GOJO ULTIMATE V54 (Instant Snap Aimbot)
 ]]
 
 local Players = game:GetService("Players")
@@ -25,23 +25,21 @@ local Config = {
     FpsBoost = false
 }
 
-local LockedTarget = nil -- Переменная для хранения текущей цели
+local LockedTarget = nil
 
 -- ============================================================
---  ЗАСТАВКА
+--  ЗАСТАВКА (БЕЗ ИЗМЕНЕНИЙ)
 -- ============================================================
 local splash = Instance.new("ScreenGui")
 splash.Name = "GojoSplash"
 splash.ResetOnSpawn = false
 splash.IgnoreGuiInset = true
 splash.Parent = game.CoreGui
-
 local bg = Instance.new("Frame")
 bg.Size = UDim2.new(1, 0, 1, 0)
 bg.BackgroundColor3 = Color3.fromRGB(10, 0, 20)
 bg.BorderSizePixel = 0
 bg.Parent = splash
-
 local circle = Instance.new("Frame")
 circle.Size = UDim2.new(0, 0, 0, 0)
 circle.Position = UDim2.new(0.5, 0, 0.5, 0)
@@ -49,7 +47,6 @@ circle.BackgroundColor3 = Color3.fromRGB(120, 0, 255)
 circle.BorderSizePixel = 0
 circle.Parent = splash
 Instance.new("UICorner", circle).CornerRadius = UDim.new(1, 0)
-
 local splashText = Instance.new("TextLabel")
 splashText.Size = UDim2.new(1, 0, 0, 50)
 splashText.Position = UDim2.new(0, 0, 0.5, 60)
@@ -60,7 +57,6 @@ splashText.Font = Enum.Font.GothamBlack
 splashText.TextSize = 36
 splashText.TextTransparency = 1
 splashText.Parent = splash
-
 task.spawn(function()
     TweenService:Create(circle, TweenInfo.new(1, Enum.EasingStyle.Quint), {Size = UDim2.new(0, 800, 0, 800), Position = UDim2.new(0.5, -400, 0.5, -400)}):Play()
     task.wait(0.5)
@@ -74,13 +70,12 @@ task.spawn(function()
 end)
 
 -- ============================================================
---  ОСНОВНОЕ МЕНЮ
+--  ОСНОВНОЕ МЕНЮ (БЕЗ ИЗМЕНЕНИЙ)
 -- ============================================================
 local gui = Instance.new("ScreenGui")
 gui.Name = "GojoHub"
 gui.ResetOnSpawn = false
 gui.Parent = game.CoreGui
-
 local main = Instance.new("Frame")
 main.Size = UDim2.new(0, 320, 0, 520)
 main.Position = UDim2.new(0.5, -160, 0.5, -260)
@@ -92,18 +87,16 @@ Instance.new("UICorner", main).CornerRadius = UDim.new(0, 10)
 local stroke = Instance.new("UIStroke", main)
 stroke.Color = Color3.fromRGB(180, 50, 255)
 stroke.Thickness = 2
-
 local title = Instance.new("TextLabel")
 title.Size = UDim2.new(1, -80, 0, 45)
 title.BackgroundColor3 = Color3.fromRGB(20, 10, 35)
-title.Text = "  GOJO V52"
+title.Text = "  GOJO V54"
 title.TextColor3 = Color3.fromRGB(200, 100, 255)
 title.Font = Enum.Font.GothamBlack
 title.TextSize = 16
 title.TextXAlignment = Enum.TextXAlignment.Left
 title.Parent = main
 Instance.new("UICorner", title).CornerRadius = UDim.new(0, 10)
-
 local minBtn = Instance.new("TextButton")
 minBtn.Size = UDim2.new(0, 25, 0, 25)
 minBtn.Position = UDim2.new(1, -60, 0, 10)
@@ -113,7 +106,6 @@ minBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
 minBtn.Font = Enum.Font.GothamBold
 minBtn.Parent = main
 Instance.new("UICorner", minBtn).CornerRadius = UDim.new(0, 4)
-
 local closeBtn = Instance.new("TextButton")
 closeBtn.Size = UDim2.new(0, 25, 0, 25)
 closeBtn.Position = UDim2.new(1, -30, 0, 10)
@@ -124,7 +116,6 @@ closeBtn.Font = Enum.Font.GothamBold
 closeBtn.Parent = main
 Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(0, 4)
 closeBtn.MouseButton1Click:Connect(function() gui:Destroy() end)
-
 local floatBtn = Instance.new("TextButton")
 floatBtn.Size = UDim2.new(0, 60, 0, 60)
 floatBtn.Position = UDim2.new(0, 20, 0.5, -30)
@@ -136,10 +127,8 @@ floatBtn.Font = Enum.Font.GothamBlack
 floatBtn.Visible = false
 floatBtn.Parent = gui
 Instance.new("UICorner", floatBtn).CornerRadius = UDim.new(1, 0)
-
 minBtn.MouseButton1Click:Connect(function() main.Visible = false; floatBtn.Visible = true end)
 floatBtn.MouseButton1Click:Connect(function() main.Visible = true; floatBtn.Visible = false end)
-
 local function createToggle(text, default, yPos, callback)
     local frame = Instance.new("Frame")
     frame.Size = UDim2.new(1, -20, 0, 35)
@@ -147,7 +136,6 @@ local function createToggle(text, default, yPos, callback)
     frame.BackgroundColor3 = Color3.fromRGB(25, 15, 40)
     frame.Parent = main
     Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 6)
-
     local lbl = Instance.new("TextLabel")
     lbl.Size = UDim2.new(1, -60, 1, 0)
     lbl.Position = UDim2.new(0, 10, 0, 0)
@@ -157,7 +145,6 @@ local function createToggle(text, default, yPos, callback)
     lbl.Font = Enum.Font.GothamBold
     lbl.TextXAlignment = Enum.TextXAlignment.Left
     lbl.Parent = frame
-
     local btn = Instance.new("TextButton")
     btn.Size = UDim2.new(0, 50, 0, 22)
     btn.Position = UDim2.new(1, -55, 0.5, -11)
@@ -167,7 +154,6 @@ local function createToggle(text, default, yPos, callback)
     btn.Font = Enum.Font.GothamBold
     btn.Parent = frame
     Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 4)
-
     local state = default
     btn.MouseButton1Click:Connect(function()
         state = not state
@@ -176,7 +162,6 @@ local function createToggle(text, default, yPos, callback)
         callback(state)
     end)
 end
-
 local function createSelector(text, yPos)
     local frame = Instance.new("Frame")
     frame.Size = UDim2.new(1, -20, 0, 35)
@@ -184,7 +169,6 @@ local function createSelector(text, yPos)
     frame.BackgroundColor3 = Color3.fromRGB(25, 15, 40)
     frame.Parent = main
     Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 6)
-
     local lbl = Instance.new("TextLabel")
     lbl.Size = UDim2.new(0, 100, 1, 0)
     lbl.Position = UDim2.new(0, 10, 0, 0)
@@ -194,7 +178,6 @@ local function createSelector(text, yPos)
     lbl.Font = Enum.Font.GothamBold
     lbl.TextXAlignment = Enum.TextXAlignment.Left
     lbl.Parent = frame
-
     local btn = Instance.new("TextButton")
     btn.Size = UDim2.new(0, 120, 0, 22)
     btn.Position = UDim2.new(1, -130, 0.5, -11)
@@ -204,10 +187,8 @@ local function createSelector(text, yPos)
     btn.Font = Enum.Font.GothamBold
     btn.Parent = frame
     Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 4)
-
     local modes = {"Head (Голова)", "Body (Тело)", "Legs (Ноги)"}
     local currentMode = 2
-
     btn.MouseButton1Click:Connect(function()
         currentMode = currentMode % 3 + 1
         btn.Text = modes[currentMode]
@@ -216,10 +197,9 @@ local function createSelector(text, yPos)
         else Config.TargetPart = "LowerTorso" end
     end)
 end
-
-createToggle("Aimbot (Target Lock)", Config.AimEnabled, 55, function(v) 
+createToggle("Aimbot (Reskiy)", Config.AimEnabled, 55, function(v) 
     Config.AimEnabled = v 
-    if not v then LockedTarget = nil end -- Сбрасываем цель при выключении
+    if not v then LockedTarget = nil end
 end)
 createSelector("Target Part", 95)
 createToggle("WallCheck (Стены)", Config.WallCheck, 135, function(v) Config.WallCheck = v end)
@@ -241,9 +221,8 @@ createToggle("Speed Hack", Config.SpeedEnabled, 335, function(v) Config.SpeedEna
 createToggle("TeamCheck", Config.TeamCheck, 375, function(v) Config.TeamCheck = v end)
 
 -- ============================================================
---  ЛОГИКА
+--  ЛОГИКА (ИСПРАВЛЕНА)
 -- ============================================================
-
 local espFolder = Instance.new("Folder")
 espFolder.Name = "ESP_Folder"
 espFolder.Parent = game.CoreGui
@@ -267,6 +246,26 @@ local function clearESP()
     espFolder:ClearAllChildren()
 end
 
+-- Функция проверки видимости (Raycast)
+local function isVisible(targetPart)
+    local rayOrigin = Camera.CFrame.Position
+    local rayDirection = (targetPart.Position - rayOrigin)
+    local rayParams = RaycastParams.new()
+    rayParams.FilterDescendantsInstances = {LocalPlayer.Character, Camera}
+    rayParams.FilterType = Enum.RaycastFilterType.Exclude
+    local rayResult = workspace:Raycast(rayOrigin, rayDirection, rayParams)
+    
+    if rayResult then
+        if rayResult.Instance:IsDescendantOf(targetPart.Parent) then
+            return true
+        else
+            return false
+        end
+    end
+    return true
+end
+
+-- Поиск цели (с максимальной скоростью)
 local function getTarget()
     local closest = nil
     local minDist = Config.MaxDistance
@@ -275,32 +274,14 @@ local function getTarget()
         if player ~= LocalPlayer and player.Character then
             local hum = player.Character:FindFirstChildOfClass("Humanoid")
             local part = player.Character:FindFirstChild(Config.TargetPart) 
-            
-            if not part then
-                part = player.Character:FindFirstChild("HumanoidRootPart")
-            end
+            if not part then part = player.Character:FindFirstChild("HumanoidRootPart") end
             
             if hum and hum.Health > 0 and part then
                 if Config.TeamCheck and player.Team == LocalPlayer.Team then continue end
                 
                 local dist = (Camera.CFrame.Position - part.Position).Magnitude
-                
                 if dist <= minDist then
-                    local isVisible = true
-                    if Config.WallCheck then
-                        local rayOrigin = Camera.CFrame.Position
-                        local rayDirection = (part.Position - rayOrigin)
-                        local rayParams = RaycastParams.new()
-                        rayParams.FilterDescendantsInstances = {LocalPlayer.Character, Camera}
-                        rayParams.FilterType = Enum.RaycastFilterType.Exclude
-                        
-                        local rayResult = workspace:Raycast(rayOrigin, rayDirection, rayParams)
-                        if rayResult and not rayResult.Instance:IsDescendantOf(player.Character) then
-                            isVisible = false
-                        end
-                    end
-
-                    if isVisible then
+                    if not Config.WallCheck or isVisible(part) then
                         minDist = dist
                         closest = part
                     end
@@ -311,6 +292,7 @@ local function getTarget()
     return closest
 end
 
+-- Основной цикл
 RunService.RenderStepped:Connect(function()
     -- ESP
     if Config.EspEnabled then
@@ -325,14 +307,14 @@ RunService.RenderStepped:Connect(function()
         if #espFolder:GetChildren() > 0 then clearESP() end
     end
 
-    -- Аимбот с фиксацией цели
+    -- Резкий Аимбот
     if Config.AimEnabled then
-        -- Проверяем, жива ли текущая цель. Если нет - ищем новую.
+        -- Если цель умерла или её нет, ищем новую
         if not LockedTarget or not LockedTarget.Parent or not LockedTarget.Parent:FindFirstChildOfClass("Humanoid") or LockedTarget.Parent:FindFirstChildOfClass("Humanoid").Health <= 0 then
             LockedTarget = getTarget()
         end
         
-        -- Наводимся на зафиксированную цель
+        -- Мгновенное наведение (Snap)
         if LockedTarget then
             Camera.CFrame = CFrame.lookAt(Camera.CFrame.Position, LockedTarget.Position)
         end
