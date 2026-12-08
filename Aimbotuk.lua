@@ -1,5 +1,5 @@
 --[[
-    BF | GOJO SATORU ULTIMATE V51 (Fixed Aimbot + WallCheck)
+    BF | GOJO SATORU ULTIMATE V52 (Target Lock)
 ]]
 
 local Players = game:GetService("Players")
@@ -24,6 +24,8 @@ local Config = {
     MaxDistance = 700,
     FpsBoost = false
 }
+
+local LockedTarget = nil -- Переменная для хранения текущей цели
 
 -- ============================================================
 --  ЗАСТАВКА
@@ -94,7 +96,7 @@ stroke.Thickness = 2
 local title = Instance.new("TextLabel")
 title.Size = UDim2.new(1, -80, 0, 45)
 title.BackgroundColor3 = Color3.fromRGB(20, 10, 35)
-title.Text = "  GOJO V51"
+title.Text = "  GOJO V52"
 title.TextColor3 = Color3.fromRGB(200, 100, 255)
 title.Font = Enum.Font.GothamBlack
 title.TextSize = 16
@@ -215,7 +217,10 @@ local function createSelector(text, yPos)
     end)
 end
 
-createToggle("Aimbot (Lock-On)", Config.AimEnabled, 55, function(v) Config.AimEnabled = v end)
+createToggle("Aimbot (Target Lock)", Config.AimEnabled, 55, function(v) 
+    Config.AimEnabled = v 
+    if not v then LockedTarget = nil end -- Сбрасываем цель при выключении
+end)
 createSelector("Target Part", 95)
 createToggle("WallCheck (Стены)", Config.WallCheck, 135, function(v) Config.WallCheck = v end)
 createToggle("ESP (Боксы)", Config.EspEnabled, 175, function(v) Config.EspEnabled = v end)
@@ -262,7 +267,6 @@ local function clearESP()
     espFolder:ClearAllChildren()
 end
 
--- Улучшенная функция поиска цели
 local function getTarget()
     local closest = nil
     local minDist = Config.MaxDistance
@@ -308,6 +312,7 @@ local function getTarget()
 end
 
 RunService.RenderStepped:Connect(function()
+    -- ESP
     if Config.EspEnabled then
         for _, player in ipairs(Players:GetPlayers()) do
             if player ~= LocalPlayer then
@@ -320,13 +325,22 @@ RunService.RenderStepped:Connect(function()
         if #espFolder:GetChildren() > 0 then clearESP() end
     end
 
+    -- Аимбот с фиксацией цели
     if Config.AimEnabled then
-        local target = getTarget()
-        if target then
-            Camera.CFrame = CFrame.lookAt(Camera.CFrame.Position, target.Position)
+        -- Проверяем, жива ли текущая цель. Если нет - ищем новую.
+        if not LockedTarget or not LockedTarget.Parent or not LockedTarget.Parent:FindFirstChildOfClass("Humanoid") or LockedTarget.Parent:FindFirstChildOfClass("Humanoid").Health <= 0 then
+            LockedTarget = getTarget()
         end
+        
+        -- Наводимся на зафиксированную цель
+        if LockedTarget then
+            Camera.CFrame = CFrame.lookAt(Camera.CFrame.Position, LockedTarget.Position)
+        end
+    else
+        LockedTarget = nil
     end
 
+    -- Fly, Speed, Noclip
     if LocalPlayer.Character then
         local hrp = LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
         local hum = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
