@@ -1,5 +1,5 @@
 --[[
-    BLOX FRUITS | AIMBOT V60 (Mobile + WallSwitch)
+    BLOX FRUITS | AIMBOT V61 (Crosshair Priority)
 ]]
 
 local Players = game:GetService("Players")
@@ -11,7 +11,8 @@ local Config = {
     AimEnabled = false,
     WallCheck = true,
     TargetPart = "Head",
-    MaxDistance = 1000
+    FOV = 250,        -- Радиус поиска от центра экрана (в пикселях)
+    MaxDistance = 1000 -- Максимальная дистанция в 3D
 }
 
 local LockedTarget = nil
@@ -20,13 +21,13 @@ local LockedTarget = nil
 --  МЕНЮ
 -- ============================================================
 local gui = Instance.new("ScreenGui")
-gui.Name = "BF_Aimbot_V60"
+gui.Name = "BF_Aimbot_V61"
 gui.ResetOnSpawn = false
 gui.Parent = game.CoreGui
 
 local main = Instance.new("Frame")
-main.Size = UDim2.new(0, 300, 0, 220)
-main.Position = UDim2.new(0.5, -150, 0.5, -110)
+main.Size = UDim2.new(0, 300, 0, 260)
+main.Position = UDim2.new(0.5, -150, 0.5, -130)
 main.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
 main.Active = true
 main.Draggable = true
@@ -39,7 +40,7 @@ stroke.Thickness = 2
 local title = Instance.new("TextLabel")
 title.Size = UDim2.new(1, -60, 0, 40)
 title.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
-title.Text = "  BF AIMBOT V60"
+title.Text = "  BF AIMBOT V61"
 title.TextColor3 = Color3.fromRGB(255, 50, 50)
 title.Font = Enum.Font.GothamBlack
 title.TextXAlignment = Enum.TextXAlignment.Left
@@ -139,8 +140,9 @@ createSelector("Target Part", 85)
 createToggle("WallCheck (Стены)", Config.WallCheck, 125, function(v) Config.WallCheck = v end)
 
 -- ============================================================
---  ЛОГИКА
+--  ЛОГИКА (ПРИОРИТЕТ ПО ЦЕНТРУ ЭКРАНА)
 -- ============================================================
+
 local function isVisible(targetPart)
     local rayOrigin = Camera.CFrame.Position
     local rayDirection = (targetPart.Position - rayOrigin)
@@ -158,9 +160,10 @@ local function isVisible(targetPart)
     return true
 end
 
+-- Возвращает цель и её расстояние до центра экрана
 local function getTarget()
     local closest = nil
-    local minDist = Config.MaxDistance
+    local bestScore = Config.FOV -- Чем меньше расстояние до центра, тем лучше
 
     for _, player in ipairs(Players:GetPlayers()) do
         if player ~= LocalPlayer and player.Character then
@@ -169,11 +172,20 @@ local function getTarget()
             if not part then part = player.Character:FindFirstChild("HumanoidRootPart") end
 
             if hum and hum.Health > 0 and part then
-                local dist = (Camera.CFrame.Position - part.Position).Magnitude
-                if dist <= minDist then
+                local dist3D = (Camera.CFrame.Position - part.Position).Magnitude
+                if dist3D <= Config.MaxDistance then
                     if not Config.WallCheck or isVisible(part) then
-                        minDist = dist
-                        closest = part
+                        -- Проекция на экран
+                        local screenPos, onScreen = Camera:WorldToViewportPoint(part.Position)
+                        if onScreen then
+                            local screenCenter = Vector2.new(Camera.ViewportSize.X / 2, Camera.ViewportSize.Y / 2)
+                            local screenDist = (Vector2.new(screenPos.X, screenPos.Y) - screenCenter).Magnitude
+
+                            if screenDist < bestScore then
+                                bestScore = screenDist
+                                closest = part
+                            end
+                        end
                     end
                 end
             end
@@ -185,25 +197,45 @@ end
 RunService.RenderStepped:Connect(function()
     if not Config.AimEnabled then return end
 
+    -- Проверяем текущую цель
     if LockedTarget then
         local hum = LockedTarget.Parent and LockedTarget.Parent:FindFirstChildOfClass("Humanoid")
         local stillValid = hum and hum.Health > 0
 
         if stillValid and Config.WallCheck then
-            if not isVisible(LockedTarget) then
-                stillValid = false
+            if not isVisible(LockedTarget) then stillValid = false end
+        end
+
+        -- Если цель всё ещё жива, но появилась другая ближе к прицелу — переключаемся
+        if stillValid then
+            local screenPos, onScreen = Camera:WorldToViewportPoint(LockedTarget.Position)
+            if not onScreen then
+                stillValid = false -- Цель за спиной
+            else
+                local screenCenter = Vector2.new(Camera.ViewportSize.X / 2, Camera.ViewportSize.Y / 2)
+                local currentScreenDist = (Vector2.new(screenPos.X, screenPos.Y) - screenCenter).Magnitude
+
+                -- Ищем новую цель и сравниваем
+                local newTarget = getTarget()
+                if newTarget and newTarget ~= LockedTarget then
+                    local newScreenPos = Camera:WorldToViewportPoint(newTarget.Position)
+                    local newScreenDist = (Vector2.new(newScreenPos.X, newScreenPos.Y) - screenCenter).Magnitude
+                    if newScreenDist < currentScreenDist - 30 then -- Переключаем, если новая ближе на 30+ пикселей
+                        LockedTarget = newTarget
+                    end
+                end
             end
         end
 
-        if not stillValid then
-            LockedTarget = nil
-        end
+        if not stillValid then LockedTarget = nil end
     end
 
+    -- Если цели нет — ищем
     if not LockedTarget then
         LockedTarget = getTarget()
     end
 
+    -- Наводимся
     if LockedTarget then
         Camera.CFrame = CFrame.lookAt(Camera.CFrame.Position, LockedTarget.Position)
     end
