@@ -1,5 +1,5 @@
 --[[
-    UNIVERSAL | PURE AIMBOT V56 (No Wall Target Switch)
+    BLOX FRUITS | AIMBOT V60 (Mobile + WallSwitch)
 ]]
 
 local Players = game:GetService("Players")
@@ -11,8 +11,7 @@ local Config = {
     AimEnabled = false,
     WallCheck = true,
     TargetPart = "Head",
-    FOV = 300,
-    MaxDistance = 50 -- Дистанция до 50 шагов
+    MaxDistance = 1000
 }
 
 local LockedTarget = nil
@@ -21,7 +20,7 @@ local LockedTarget = nil
 --  МЕНЮ
 -- ============================================================
 local gui = Instance.new("ScreenGui")
-gui.Name = "Pure_Aimbot_V56"
+gui.Name = "BF_Aimbot_V60"
 gui.ResetOnSpawn = false
 gui.Parent = game.CoreGui
 
@@ -40,7 +39,7 @@ stroke.Thickness = 2
 local title = Instance.new("TextLabel")
 title.Size = UDim2.new(1, -60, 0, 40)
 title.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
-title.Text = "  PURE AIMBOT V56"
+title.Text = "  BF AIMBOT V60"
 title.TextColor3 = Color3.fromRGB(255, 50, 50)
 title.Font = Enum.Font.GothamBlack
 title.TextXAlignment = Enum.TextXAlignment.Left
@@ -132,7 +131,7 @@ local function createSelector(text, yPos)
     end)
 end
 
-createToggle("Aimbot (ВКЛ/ВЫКЛ)", Config.AimEnabled, 45, function(v) 
+createToggle("Aimbot (ВКЛ/ВЫКЛ)", Config.AimEnabled, 45, function(v)
     Config.AimEnabled = v
     if not v then LockedTarget = nil end
 end)
@@ -186,29 +185,25 @@ end
 RunService.RenderStepped:Connect(function()
     if not Config.AimEnabled then return end
 
-    -- Проверяем текущую цель: жива ли и видна ли (если включен WallCheck)
     if LockedTarget then
         local hum = LockedTarget.Parent and LockedTarget.Parent:FindFirstChildOfClass("Humanoid")
         local stillValid = hum and hum.Health > 0
-        
+
         if stillValid and Config.WallCheck then
-            -- Если цель за стеной, сбрасываем ее
             if not isVisible(LockedTarget) then
                 stillValid = false
             end
         end
-        
+
         if not stillValid then
             LockedTarget = nil
         end
     end
 
-    -- Если цели нет — ищем новую
     if not LockedTarget then
         LockedTarget = getTarget()
     end
 
-    -- Наводимся
     if LockedTarget then
         Camera.CFrame = CFrame.lookAt(Camera.CFrame.Position, LockedTarget.Position)
     end
